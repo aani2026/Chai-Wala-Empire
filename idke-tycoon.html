@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍵 Idke Tycoon Empire</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#1a0a00;color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* HEADER */
+#header{background:linear-gradient(90deg,#5c1a00,#2d0d00,#5c1a00);border-bottom:2px solid #ff8c00;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;position:relative}
+#header::before{content:'🪔 IDKE TYCOON EMPIRE 🪔';position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:bold;color:#ff8c00;letter-spacing:2px;top:2px}
+.header-left{display:flex;flex-direction:column;gap:2px}
+#points-box{background:rgba(255,140,0,0.15);border:1px solid #ff8c00;border-radius:8px;padding:4px 10px;text-align:center}
+#points-val{font-size:20px;font-weight:bold;color:#FFD700}
+#points-label{font-size:10px;color:#ff8c00}
+#title-val{font-size:11px;color:#ffd700;font-style:italic;text-align:center;margin-top:2px}
+.header-center{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px}
+#money-val{font-size:26px;font-weight:bold;color:#4ade80}
+#passive-val{font-size:11px;color:#86efac}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#location-val{font-size:13px;color:#fbbf24;font-weight:bold;text-align:right}
+#customers-val{font-size:11px;color:#aaa}
+#salary-due{font-size:11px;color:#f87171}
+
+/* MAIN LAYOUT */
+#main{display:flex;flex:1;overflow:hidden}
+
+/* LEFT - CLICK AREA */
+#left-panel{width:340px;display:flex;flex-direction:column;padding:10px;gap:8px;flex-shrink:0}
+#click-area{background:linear-gradient(145deg,#3d1a00,#5c2800);border:2px solid #ff8c00;border-radius:16px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:all 0.08s;user-select:none}
+#click-area:active{transform:scale(0.97);border-color:#ffd700}
+#click-area::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,140,0,0.08),transparent 70%)}
+#loc-emoji{font-size:100px;line-height:1;transition:transform 0.08s;filter:drop-shadow(0 4px 20px rgba(255,140,0,0.4))}
+#click-area:active #loc-emoji{transform:scale(0.88)}
+#loc-name{font-size:15px;font-weight:bold;color:#fbbf24;margin-top:8px;text-align:center;padding:0 10px}
+#loc-place{font-size:12px;color:#ff8c00;margin-top:2px}
+#click-hint{font-size:11px;color:#aaa;margin-top:6px}
+.money-pop{position:absolute;color:#4ade80;font-weight:bold;font-size:18px;pointer-events:none;animation:fpop 0.9s ease-out forwards;text-shadow:0 0 8px rgba(74,222,128,0.6)}
+@keyframes fpop{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.3)}}
+
+/* CUSTOMER FEED */
+#feed-box{background:#1e0800;border:1px solid #5c2800;border-radius:10px;padding:8px 10px;height:140px;overflow:hidden}
+#feed-title{font-size:11px;color:#ff8c00;margin-bottom:5px;font-weight:bold}
+#feed-list{overflow:hidden;height:110px}
+.feed-entry{font-size:11px;padding:2px 0;border-bottom:1px solid #2a1000;animation:slide-in 0.3s ease}
+@keyframes slide-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+
+/* MIDDLE - UPGRADES */
+#mid-panel{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#mid-panel::-webkit-scrollbar{width:4px}
+#mid-panel::-webkit-scrollbar-track{background:#1a0a00}
+#mid-panel::-webkit-scrollbar-thumb{background:#5c2800;border-radius:2px}
+
+.section{background:#1e0800;border:1px solid #5c2800;border-radius:12px;padding:10px}
+.section-title{font-size:13px;color:#ff8c00;font-weight:bold;margin-bottom:8px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #3d1600;padding-bottom:6px}
+
+/* UPGRADE BUTTONS */
+.upg-btn{width:100%;padding:7px 10px;margin-bottom:5px;background:#2a1000;border:1px solid #5c2800;border-radius:8px;color:#fff;cursor:pointer;text-align:left;font-size:12px;transition:all 0.15s;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.upg-btn:hover:not(:disabled){background:#3d1600;border-color:#ff8c00}
+.upg-btn:disabled{opacity:0.4;cursor:not-allowed}
+.upg-btn.bought{background:#0d2d0a;border-color:#22c55e;cursor:default;opacity:0.7}
+.upg-btn .name{flex:1;font-size:12px}
+.upg-btn .desc{font-size:10px;color:#888;margin-top:1px}
+.upg-btn .price{font-size:11px;color:#4ade80;font-weight:bold;white-space:nowrap}
+.upg-btn.bought .price{color:#22c55e}
+.locked-tag{color:#f87171;font-size:10px}
+
+/* LOCATION EXPAND */
+#expand-btn{width:100%;padding:10px;background:linear-gradient(135deg,#92400e,#d97706);border:none;border-radius:10px;color:#fff;cursor:pointer;font-size:13px;font-weight:bold;transition:all 0.2s;letter-spacing:0.5px}
+#expand-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 15px rgba(217,119,6,0.5)}
+#expand-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+#req-text{font-size:11px;color:#aaa;margin-bottom:8px;line-height:1.6}
+
+/* RIGHT - EMPIRE MAP */
+#right-panel{width:200px;background:#150600;border-left:1px solid #3d1600;padding:10px;overflow-y:auto;flex-shrink:0}
+#right-panel::-webkit-scrollbar{width:3px}
+#right-panel::-webkit-scrollbar-thumb{background:#5c2800;border-radius:2px}
+.empire-title{font-size:12px;color:#ff8c00;font-weight:bold;margin-bottom:8px;text-align:center;border-bottom:1px solid #3d1600;padding-bottom:6px}
+.loc-row{padding:5px 6px;border-radius:6px;margin-bottom:3px;font-size:11px;border:1px solid transparent}
+.loc-row.active{background:#3d1600;border-color:#ff8c00;color:#fbbf24}
+.loc-row.unlocked{background:#0d1a0a;border-color:#22c55e;color:#4ade80}
+.loc-row.locked{color:#444}
+.loc-row .loc-emoji{margin-right:4px}
+.loc-row .loc-staff{font-size:10px;color:#666;margin-top:1px}
+.loc-row.unlocked .loc-staff{color:#16a34a}
+
+/* NOTIFICATIONS */
+#notif{position:fixed;top:75px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:20px;font-size:14px;z-index:999;display:none;font-weight:bold;text-align:center;pointer-events:none;animation:notif-in 0.25s ease}
+@keyframes notif-in{from{opacity:0;transform:translateX(-50%) scale(0.85)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+#salary-alert{position:fixed;bottom:16px;right:16px;background:#7f1d1d;border:1px solid #f87171;color:#fca5a5;padding:8px 16px;border-radius:8px;font-size:12px;display:none;z-index:999}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-left">
+    <div id="points-box">
+      <div id="points-val">0</div>
+      <div id="points-label">⭐ POINTS</div>
+    </div>
+    <div id="title-val">🍵 Chai Wallah</div>
+  </div>
+  <div class="header-center">
+    <div id="money-val">₹0</div>
+    <div id="passive-val">₹0/sec passive</div>
+  </div>
+  <div class="header-right">
+    <div id="location-val">Chandni Chowk</div>
+    <div id="customers-val">0 customers served</div>
+    <div id="salary-due">💰 Next salary: 60s</div>
+  </div>
+</div>
+
+<div id="main">
+  <!-- LEFT: Click + Feed -->
+  <div id="left-panel">
+    <div id="click-area" onclick="handleClick(event)">
+      <div id="loc-emoji">🍵</div>
+      <div id="loc-name">Chandni Chowk Chai Stall</div>
+      <div id="loc-place">📍 Delhi, India</div>
+      <div id="click-hint">👆 Click to serve chai!</div>
+    </div>
+    <div id="feed-box">
+      <div id="feed-title">👥 Customer Activity</div>
+      <div id="feed-list"></div>
+    </div>
+  </div>
+
+  <!-- MIDDLE: Upgrades -->
+  <div id="mid-panel">
+    <!-- Menu Items -->
+    <div class="section">
+      <div class="section-title">🍽️ Add Menu Options</div>
+      <div id="menu-list"></div>
+    </div>
+    <!-- Hire Staff -->
+    <div class="section">
+      <div class="section-title">👷 Hire Staff <span style="font-size:10px;color:#888;font-weight:normal">(₹50/min salary each)</span></div>
+      <div id="staff-roster" style="font-size:10px;color:#666;margin-bottom:6px">No staff hired yet</div>
+      <div id="hire-btn-wrap"></div>
+    </div>
+    <!-- Shop Improvements -->
+    <div class="section">
+      <div class="section-title">🏪 Improve Shop</div>
+      <div id="shop-list"></div>
+    </div>
+    <!-- Expand Location -->
+    <div class="section">
+      <div class="section-title">🗺️ Expand Business</div>
+      <div id="req-text"></div>
+      <button id="expand-btn" onclick="expandLocation()" disabled>🔒 Requirements not met</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Empire -->
+  <div id="right-panel">
+    <div class="empire-title">🌍 Your Empire</div>
+    <div id="empire-list"></div>
+  </div>
+</div>
+
+<div id="notif"></div>
+<div id="salary-alert">⚠️ Can't pay staff! Income reduced.</div>
+
+<script>
+// ═══════════════════ CONFIG ═══════════════════
+
+const LOCS = [
+  { name:"Chandni Chowk Chai Stall", emoji:"🍵", place:"Delhi, India",   click:10,      passBase:0,      cost:0,          req:{money:5000,      staff:1,  shop:2,  menu:2} },
+  { name:"Sarojini Nagar Market",    emoji:"🏪", place:"Delhi, India",   click:28,      passBase:5,      cost:5000,       req:{money:25000,     staff:3,  shop:4,  menu:3} },
+  { name:"Connaught Place Shop",     emoji:"🏬", place:"Delhi, India",   click:70,      passBase:22,     cost:25000,      req:{money:90000,     staff:6,  shop:6,  menu:5} },
+  { name:"Select City Walk Mall",    emoji:"🛍️", place:"Delhi, India",   click:180,     passBase:90,     cost:90000,      req:{money:350000,    staff:10, shop:8,  menu:6} },
+  { name:"5-Star Hotel Lounge",      emoji:"🏨", place:"Mumbai, India",  click:500,     passBase:280,    cost:350000,     req:{money:1200000,   staff:15, shop:10, menu:7} },
+  { name:"Café de Paris",            emoji:"🗼", place:"Paris, France",  click:1500,    passBase:1000,   cost:1200000,    req:{money:6000000,   staff:22, shop:12, menu:8} },
+  { name:"London Tea House",         emoji:"🎡", place:"London, UK",     click:4000,    passBase:3000,   cost:6000000,    req:{money:20000000,  staff:30, shop:14, menu:9} },
+  { name:"New York Chai Lounge",     emoji:"🗽", place:"New York, USA",  click:10000,   passBase:8000,   cost:20000000,   req:{money:60000000,  staff:42, shop:16, menu:10} },
+  { name:"Tokyo Chai Bar",           emoji:"⛩️", place:"Tokyo, Japan",   click:28000,   passBase:22000,  cost:60000000,   req:{money:200000000, staff:55, shop:18, menu:11} },
+  { name:"Dubai Gold Chai Palace",   emoji:"🏙️", place:"Dubai, UAE",     click:80000,   passBase:65000,  cost:200000000,  req:{money:700000000, staff:72, shop:20, menu:12} },
+  { name:"Sydney Harbour Chai",      emoji:"🦘", place:"Sydney, Australia",click:250000,passBase:200000, cost:700000000,  req:{money:2500000000,staff:90, shop:22, menu:13} },
+  { name:"Toronto Maple Chai",       emoji:"🍁", place:"Toronto, Canada", click:700000, passBase:600000, cost:2500000000, req:null },
+];
+
+const CUST = [
+  { name:"Street Person",         emoji:"👴", pts:5,  minM:15,   maxM:30,   w:38 },
+  { name:"College Student",       emoji:"🎒", pts:5,  minM:25,   maxM:60,   w:25 },
+  { name:"Office Worker",         emoji:"💼", pts:5,  minM:60,   maxM:150,  w:20 },
+  { name:"Foreigner",             emoji:"✈️", pts:10, minM:250,  maxM:600,  w:10 },
+  { name:"Bollywood Celebrity",   emoji:"⭐", pts:50, minM:1500, maxM:3000, w:4  },
+  { name:"Politician",            emoji:"🏛️", pts:20, minM:600,  maxM:1200, w:3  },
+];
+
+const TITLES = [
+  {min:0,     t:"🍵 Chai Wallah"},
+  {min:100,   t:"☕ Chai Master"},
+  {min:500,   t:"🏪 Small Business Owner"},
+  {min:1500,  t:"💼 Successful Entrepreneur"},
+  {min:4000,  t:"🏭 Business Mogul"},
+  {min:10000, t:"🏦 Corporate Tycoon"},
+  {min:25000, t:"🌏 National Icon"},
+  {min:75000, t:"🌍 Global Tycoon"},
+  {min:200000,t:"👑 IDKE Empire Emperor"},
+];
+
+const MENU = [
+  {id:"masala",   name:"☕ Masala Chai",      desc:"Your signature drink",        cost:0,       ib:1.10, cb:1.00, bought:true,  locReq:0},
+  {id:"ginger",   name:"🫚 Ginger Chai",      desc:"Spicy and warm",              cost:800,     ib:1.15, cb:1.10, bought:false, locReq:0},
+  {id:"cutting",  name:"✂️ Cutting Chai",      desc:"Mumbai style half cup",       cost:2000,    ib:1.20, cb:1.15, bought:false, locReq:0},
+  {id:"fcoffee",  name:"☕ Filter Coffee",     desc:"South Indian specialty",      cost:5000,    ib:1.25, cb:1.20, bought:false, locReq:1},
+  {id:"biscuit",  name:"🍪 Parle-G Biscuits", desc:"Classic chai companion",      cost:3000,    ib:1.15, cb:1.10, bought:false, locReq:1},
+  {id:"samosa",   name:"🥟 Samosa",            desc:"Crispy and spicy snack",      cost:9000,    ib:1.30, cb:1.25, bought:false, locReq:2},
+  {id:"vadapav",  name:"🍔 Vada Pav",          desc:"Mumbai street food",          cost:18000,   ib:1.35, cb:1.30, bought:false, locReq:2},
+  {id:"kachori",  name:"🫓 Kachori",           desc:"Rajasthani snack",            cost:35000,   ib:1.40, cb:1.35, bought:false, locReq:3},
+  {id:"lassi",    name:"🥛 Sweet Lassi",       desc:"Creamy yogurt drink",         cost:70000,   ib:1.45, cb:1.40, bought:false, locReq:3},
+  {id:"biryani",  name:"🍛 Biryani",           desc:"Going beyond chai!",          cost:220000,  ib:1.60, cb:1.50, bought:false, locReq:4},
+  {id:"mlassi",   name:"🥭 Mango Lassi",       desc:"International favourite",     cost:600000,  ib:1.70, cb:1.60, bought:false, locReq:5},
+  {id:"mlatte",   name:"☕ Masala Latte",      desc:"Chai meets coffee",           cost:2500000, ib:1.80, cb:1.70, bought:false, locReq:6},
+  {id:"thali",    name:"🍽️ Royal Thali",       desc:"Full meal experience",        cost:12000000,ib:2.00, cb:1.90, bought:false, locReq:8},
+];
+
+const SHOP = [
+  {id:"banner",   name:"🪧 Put up a Banner",       desc:"+10% attraction",              cost:500,       cb:1.10, bought:false, locReq:0},
+  {id:"mat",      name:"🪵 Nice Floor Mat",         desc:"Better look & feel",           cost:800,       cb:1.05, bought:false, locReq:0},
+  {id:"cups",     name:"🫖 New Cups & Kettle",      desc:"Cleaner presentation",         cost:1500,      cb:1.10, bought:false, locReq:0},
+  {id:"tables",   name:"🪑 Add Tables",             desc:"Sit-down service",             cost:4500,      cb:1.20, bought:false, locReq:0},
+  {id:"chairs",   name:"🪑 Comfortable Chairs",     desc:"Cozy seating",                 cost:7000,      cb:1.15, bought:false, locReq:0},
+  {id:"lights",   name:"💡 Fairy Lights",           desc:"Beautiful at night",           cost:12000,     cb:1.20, bought:false, locReq:1},
+  {id:"sign",     name:"📺 LED Sign Board",         desc:"Attracts attention",           cost:28000,     cb:1.25, bought:false, locReq:1},
+  {id:"music",    name:"🔊 Music System",           desc:"Bollywood vibes!",             cost:55000,     cb:1.30, bought:false, locReq:2},
+  {id:"ac",       name:"❄️ Air Conditioning",       desc:"Keep customers cool",          cost:160000,    cb:1.40, bought:false, locReq:2},
+  {id:"decor",    name:"🎨 Interior Design",        desc:"Premium look",                 cost:420000,    cb:1.50, bought:false, locReq:3},
+  {id:"wifi",     name:"📶 Free WiFi",              desc:"Customers stay longer",        cost:900000,    cb:1.60, bought:false, locReq:3},
+  {id:"cctv",     name:"📷 CCTV Security",          desc:"Professional touch",           cost:2200000,   cb:1.40, bought:false, locReq:4},
+  {id:"pos",      name:"💳 POS / Card Payments",    desc:"Accept cards & UPI",           cost:6000000,   cb:1.50, bought:false, locReq:5},
+  {id:"intmenu",  name:"🌍 International Menu Board",desc:"Attract more foreigners",    cost:18000000,  cb:1.70, bought:false, locReq:6},
+  {id:"luxury",   name:"💎 Luxury Interior",        desc:"Celebrity-worthy ambience",    cost:60000000,  cb:2.00, bought:false, locReq:8},
+  {id:"michelin", name:"👨‍🍳 Michelin-Star Kitchen",  desc:"World-class cooking!",        cost:250000000, cb:2.50, bought:false, locReq:10},
+];
+
+// ═══════════════════ STATE ═══════════════════
+
+const G = {
+  money: 0,
+  points: 0,
+  curLoc: 0,
+  unlockedLocs: [{locIdx:0, staff:[]}],
+  nextChoutu: 1,
+  clickMult: 1,
+  incomeMult: 1,
+  custBoost: 1,
+  passiveIncome: 0,
+  customersServed: 0,
+  menuBought: 1,
+  shopBought: 0,
+  menu: JSON.parse(JSON.stringify(MENU)),
+  shop: JSON.parse(JSON.stringify(SHOP)),
+  lastSalary: Date.now(),
+  salaryCountdown: 60,
+};
+
+// ═══════════════════ UTILS ═══════════════════
+
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e12) return "₹" + (n/1e12).toFixed(2) + "T";
+  if (n >= 1e9)  return "₹" + (n/1e9).toFixed(2) + "B";
+  if (n >= 1e7)  return "₹" + (n/1e7).toFixed(2) + "Cr";
+  if (n >= 1e5)  return "₹" + (n/1e5).toFixed(2) + "L";
+  if (n >= 1000) return "₹" + (n/1000).toFixed(1) + "K";
+  return "₹" + n;
+}
+function fmtN(n) {
+  n = Math.floor(n);
+  if (n >= 1e9)  return (n/1e9).toFixed(1) + "B";
+  if (n >= 1e6)  return (n/1e6).toFixed(1) + "M";
+  if (n >= 1000) return (n/1000).toFixed(1) + "K";
+  return n.toString();
+}
+function getTitle() {
+  let t = TITLES[0].t;
+  for (const x of TITLES) { if (G.points >= x.min) t = x.t; else break; }
+  return t;
+}
+function totalStaff() { return G.unlockedLocs.reduce((s,l) => s + l.staff.length, 0); }
+function pickCustomer() {
+  const loc = G.curLoc;
+  let pool = CUST.map(c => ({...c}));
+  if (loc >= 5) { pool[3].w = 22; pool[4].w = 8; }
+  const total = pool.reduce((s,c) => s+c.w, 0);
+  let r = Math.random() * total;
+  for (const c of pool) { r -= c.w; if (r <= 0) return c; }
+  return pool[0];
+}
+function calcPassive() {
+  let inc = 0;
+  for (const loc of G.unlockedLocs) {
+    const l = LOCS[loc.locIdx];
+    inc += l.passBase * loc.staff.length * G.incomeMult * G.custBoost;
+  }
+  G.passiveIncome = inc;
+}
+
+// ═══════════════════ ACTIONS ═══════════════════
+
+function handleClick(e) {
+  const val = Math.floor(LOCS[G.curLoc].click * G.clickMult);
+  G.money += val;
+  // Money pop
+  const area = document.getElementById('click-area');
+  const pop = document.createElement('div');
+  pop.className = 'money-pop';
+  pop.textContent = '+' + fmt(val);
+  const rect = area.getBoundingClientRect();
+  pop.style.left = (e.clientX - rect.left - 20) + 'px';
+  pop.style.top = (e.clientY - rect.top - 20) + 'px';
+  area.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
+  // Customer
+  serveCustomer(false);
+}
+
+function serveCustomer(passive) {
+  const c = pickCustomer();
+  const moneyRange = c.maxM - c.minM;
+  const earned = Math.floor((c.minM + Math.random() * moneyRange) * G.incomeMult * G.custBoost);
+  if (!passive) {
+    G.money += earned;
+    G.points += c.pts;
+    G.customersServed++;
+    addFeed(c.emoji, c.name, earned, c.pts);
+  } else {
+    G.points += c.pts;
+    G.customersServed++;
+    addFeed(c.emoji, c.name, 0, c.pts);
+  }
+}
+
+function addFeed(emoji, name, money, pts) {
+  const list = document.getElementById('feed-list');
+  const div = document.createElement('div');
+  div.className = 'feed-entry';
+  const moneyStr = money > 0 ? ' +' + fmt(money) : '';
+  div.innerHTML = `${emoji} <b>${name}</b>${moneyStr} <span style="color:#fbbf24">(+${pts}⭐)</span>`;
+  list.insertBefore(div, list.firstChild);
+  while (list.children.length > 18) list.removeChild(list.lastChild);
+}
+
+function buyMenu(i) {
+  const m = G.menu[i];
+  if (m.bought || G.money < m.cost) return;
+  if (m.locReq > G.curLoc) { notify("🔒 Reach " + LOCS[m.locReq].place + " first!", '#7f1d1d'); return; }
+  G.money -= m.cost;
+  m.bought = true;
+  G.incomeMult *= m.ib;
+  G.clickMult *= m.cb;
+  G.menuBought++;
+  calcPassive();
+  notify("✅ " + m.name + " added to menu!", '#14532d');
+  renderAll();
+}
+
+function buyShop(i) {
+  const s = G.shop[i];
+  if (s.bought || G.money < s.cost) return;
+  if (s.locReq > G.curLoc) { notify("🔒 Reach " + LOCS[s.locReq].place + " first!", '#7f1d1d'); return; }
+  G.money -= s.cost;
+  s.bought = true;
+  G.custBoost *= s.cb;
+  G.shopBought++;
+  calcPassive();
+  notify("✅ " + s.name + " done!", '#14532d');
+  renderAll();
+}
+
+function hireStaff() {
+  const num = G.nextChoutu;
+  const cost = 500 + (num - 1) * 200;
+  if (G.money < cost) { notify("Not enough money! Need " + fmt(cost), '#7f1d1d'); return; }
+  G.money -= cost;
+  const curLocData = G.unlockedLocs[G.unlockedLocs.length - 1];
+  curLocData.staff.push({ name: "Chotu " + num, locIdx: G.curLoc });
+  G.nextChoutu++;
+  calcPassive();
+  notify("👷 Chotu " + num + " hired for " + LOCS[G.curLoc].place + "!", '#1e3a5f');
+  renderAll();
+}
+
+function assignStaffToLoc(locUnlockedIndex) {
+  // Used when a location needs dedicated staff
+  const cost = 500 + (G.nextChoutu - 1) * 200;
+  if (G.money < cost) { notify("Need " + fmt(cost) + " to hire staff!", '#7f1d1d'); return; }
+  G.money -= cost;
+  G.unlockedLocs[locUnlockedIndex].staff.push({ name: "Chotu " + G.nextChoutu, locIdx: G.unlockedLocs[locUnlockedIndex].locIdx });
+  G.nextChoutu++;
+  calcPassive();
+  notify("👷 Chotu " + (G.nextChoutu - 1) + " assigned!", '#1e3a5f');
+  renderAll();
+}
+
+function canExpand() {
+  const next = G.curLoc + 1;
+  if (next >= LOCS.length) return false;
+  const req = LOCS[G.curLoc].req;
+  if (!req) return false;
+  const nextLoc = LOCS[next];
+  return G.money >= nextLoc.cost && totalStaff() >= req.staff && G.shopBought >= req.shop && G.menuBought >= req.menu;
+}
+
+function expandLocation() {
+  if (!canExpand()) { notify("Requirements not met!", '#7f1d1d'); return; }
+  const next = G.curLoc + 1;
+  const nextLoc = LOCS[next];
+  G.money -= nextLoc.cost;
+  G.curLoc = next;
+  G.unlockedLocs.push({ locIdx: next, staff: [] });
+  calcPassive();
+  document.getElementById('loc-emoji').textContent = nextLoc.emoji;
+  document.getElementById('loc-name').textContent = nextLoc.name;
+  document.getElementById('loc-place').textContent = "📍 " + nextLoc.place;
+  notify("🎉 Welcome to " + nextLoc.name + "! " + nextLoc.emoji, '#713f12');
+  renderAll();
+}
+
+function paySalaries() {
+  const ts = totalStaff();
+  const due = ts * 50;
+  if (due === 0) return;
+  if (G.money >= due) {
+    G.money -= due;
+    addFeed("💸", "Salary paid", due, 0);
+  } else {
+    document.getElementById('salary-alert').style.display = 'block';
+    setTimeout(() => document.getElementById('salary-alert').style.display = 'none', 5000);
+    G.passiveIncome *= 0.6;
+  }
+}
+
+let notifTimer = null;
+function notify(msg, bg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.style.background = bg || '#333';
+  el.style.display = 'block';
+  if (notifTimer) clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.style.display = 'none', 3000);
+}
+
+// ═══════════════════ RENDER ═══════════════════
+
+function renderAll() {
+  renderMenu();
+  renderShop();
+  renderStaff();
+  renderExpand();
+  renderEmpire();
+  updateHeader();
+}
+
+function renderMenu() {
+  const el = document.getElementById('menu-list');
+  el.innerHTML = '';
+  G.menu.forEach((m, i) => {
+    const locked = m.locReq > G.curLoc;
+    const btn = document.createElement('button');
+    btn.className = 'upg-btn' + (m.bought ? ' bought' : '');
+    btn.disabled = m.bought || locked || G.money < m.cost;
+    btn.innerHTML = `<span><div class="name">${m.name}</div><div class="desc">${m.desc}</div></span><span class="price">${m.bought ? '✓ Done' : locked ? `<span class="locked-tag">🔒 ${LOCS[m.locReq].place.split(',')[0]}</span>` : fmt(m.cost)}</span>`;
+    if (!m.bought && !locked) btn.onclick = () => buyMenu(i);
+    el.appendChild(btn);
+  });
+}
+
+function renderShop() {
+  const el = document.getElementById('shop-list');
+  el.innerHTML = '';
+  G.shop.forEach((s, i) => {
+    const locked = s.locReq > G.curLoc;
+    const btn = document.createElement('button');
+    btn.className = 'upg-btn' + (s.bought ? ' bought' : '');
+    btn.disabled = s.bought || locked || G.money < s.cost;
+    btn.innerHTML = `<span><div class="name">${s.name}</div><div class="desc">${s.desc}</div></span><span class="price">${s.bought ? '✓ Done' : locked ? `<span class="locked-tag">🔒 ${LOCS[s.locReq].place.split(',')[0]}</span>` : fmt(s.cost)}</span>`;
+    if (!s.bought && !locked) btn.onclick = () => buyShop(i);
+    el.appendChild(btn);
+  });
+}
+
+function renderStaff() {
+  // Roster
+  const roster = document.getElementById('staff-roster');
+  const allStaff = [];
+  G.unlockedLocs.forEach(loc => {
+    loc.staff.forEach(s => allStaff.push(s.name + ' @ ' + LOCS[loc.locIdx].place.split(',')[0]));
+  });
+  roster.innerHTML = allStaff.length === 0
+    ? '<span style="color:#555">No staff hired yet</span>'
+    : allStaff.map(s => `<div style="padding:1px 0;color:#aaa">• ${s}</div>`).join('');
+
+  // Hire button
+  const wrap = document.getElementById('hire-btn-wrap');
+  const num = G.nextChoutu;
+  const cost = 500 + (num - 1) * 200;
+  wrap.innerHTML = '';
+  const btn = document.createElement('button');
+  btn.className = 'upg-btn';
+  btn.disabled = G.money < cost;
+  btn.innerHTML = `<span><div class="name">👷 Hire Chotu ${num}</div><div class="desc">Earns passive income for current location</div></span><span class="price">${fmt(cost)}</span>`;
+  btn.onclick = hireStaff;
+  wrap.appendChild(btn);
+
+  // Per-location assign buttons for older locations
+  G.unlockedLocs.forEach((loc, idx) => {
+    if (idx === G.unlockedLocs.length - 1) return; // skip current
+    const l = LOCS[loc.locIdx];
+    const btn2 = document.createElement('button');
+    btn2.className = 'upg-btn';
+    const assignCost = 500 + (G.nextChoutu - 1) * 200;
+    btn2.disabled = G.money < assignCost;
+    btn2.innerHTML = `<span><div class="name">👷 Assign staff to ${l.place.split(',')[0]}</div><div class="desc">${loc.staff.length} staff there now</div></span><span class="price">${fmt(assignCost)}</span>`;
+    btn2.onclick = () => assignStaffToLoc(idx);
+    wrap.appendChild(btn2);
+  });
+}
+
+function renderExpand() {
+  const next = G.curLoc + 1;
+  const reqEl = document.getElementById('req-text');
+  const btn = document.getElementById('expand-btn');
+
+  if (next >= LOCS.length) {
+    reqEl.innerHTML = '🏆 Maximum expansion reached! You built the ultimate empire!';
+    btn.disabled = true;
+    btn.textContent = '👑 Empire Complete!';
+    return;
+  }
+
+  const req = LOCS[G.curLoc].req;
+  const nextLoc = LOCS[next];
+  const ok = canExpand();
+  const ts = totalStaff();
+  const moneyOk = G.money >= nextLoc.cost;
+  const staffOk = ts >= req.staff;
+  const shopOk = G.shopBought >= req.shop;
+  const menuOk = G.menuBought >= req.menu;
+
+  reqEl.innerHTML = `
+    Next: <b style="color:#fbbf24">${nextLoc.name}</b><br>
+    ${moneyOk ? '✅' : '❌'} Cost: ${fmt(nextLoc.cost)}<br>
+    ${staffOk ? '✅' : '❌'} Staff: ${ts}/${req.staff}<br>
+    ${shopOk  ? '✅' : '❌'} Shop upgrades: ${G.shopBought}/${req.shop}<br>
+    ${menuOk  ? '✅' : '❌'} Menu items: ${G.menuBought}/${req.menu}
+  `;
+  btn.disabled = !ok;
+  btn.textContent = ok ? `🚀 Expand to ${nextLoc.place}!` : '🔒 Requirements not met';
+}
+
+function renderEmpire() {
+  const el = document.getElementById('empire-list');
+  el.innerHTML = LOCS.map((l, i) => {
+    const isActive = i === G.curLoc;
+    const isUnlocked = i < G.curLoc;
+    const cls = isActive ? 'active' : isUnlocked ? 'unlocked' : 'locked';
+    const locData = G.unlockedLocs[i];
+    const staffCount = locData ? locData.staff.length : 0;
+    const staffTxt = isActive ? `<div class="loc-staff">${staffCount} staff (active)</div>` :
+                     isUnlocked ? `<div class="loc-staff">${staffCount} staff</div>` : '';
+    return `<div class="loc-row ${cls}"><span class="loc-emoji">${l.emoji}</span>${l.place.split(',')[0]}${isActive?' ◀':''}${staffTxt}</div>`;
+  }).join('');
+}
+
+function updateHeader() {
+  document.getElementById('money-val').textContent = fmt(G.money);
+  document.getElementById('passive-val').textContent = fmt(G.passiveIncome) + '/sec passive';
+  document.getElementById('points-val').textContent = fmtN(G.points);
+  document.getElementById('title-val').textContent = getTitle();
+  document.getElementById('location-val').textContent = LOCS[G.curLoc].place;
+  document.getElementById('customers-val').textContent = fmtN(G.customersServed) + ' customers served';
+  document.getElementById('click-hint').textContent = `👆 Click! +${fmt(LOCS[G.curLoc].click * G.clickMult)} per serve`;
+}
+
+// ═══════════════════ GAME LOOP ═══════════════════
+
+let lastTick = Date.now();
+let passiveCustTimer = 0;
+let salaryTimer = 60;
+
+function loop() {
+  const now = Date.now();
+  const dt = Math.min((now - lastTick) / 1000, 0.5);
+  lastTick = now;
+
+  // Passive income
+  G.money += G.passiveIncome * dt;
+
+  // Passive customers
+  if (G.passiveIncome > 0) {
+    passiveCustTimer += dt;
+    if (passiveCustTimer >= 4) {
+      passiveCustTimer = 0;
+      serveCustomer(true);
+    }
+  }
+
+  // Salary countdown
+  salaryTimer -= dt;
+  if (salaryTimer <= 0) {
+    salaryTimer = 60;
+    paySalaries();
+  }
+  document.getElementById('salary-due').textContent = `💰 Next salary: ${Math.ceil(salaryTimer)}s (₹${totalStaff() * 50})`;
+
+  // Upgrade buttons every tick
+  updateButtonStates();
+  updateHeader();
+
+  requestAnimationFrame(loop);
+}
+
+let renderThrottle = 0;
+function updateButtonStates() {
+  renderThrottle++;
+  if (renderThrottle < 20) return; // re-render upgrades every ~20 frames
+  renderThrottle = 0;
+  renderMenu();
+  renderShop();
+  const btn = document.getElementById('expand-btn');
+  if (btn && !btn.disabled) return;
+  renderExpand();
+  // staff hire button
+  const wrap = document.getElementById('hire-btn-wrap');
+  if (wrap && wrap.firstChild) {
+    const cost = 500 + (G.nextChoutu - 1) * 200;
+    wrap.firstChild.disabled = G.money < cost;
+  }
+}
+
+// ═══════════════════ INIT ═══════════════════
+
+function init() {
+  const l = LOCS[0];
+  document.getElementById('loc-emoji').textContent = l.emoji;
+  document.getElementById('loc-name').textContent = l.name;
+  document.getElementById('loc-place').textContent = "📍 " + l.place;
+  renderAll();
+  lastTick = Date.now();
+  requestAnimationFrame(loop);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
